@@ -1,0 +1,6 @@
+const Enrollment=require("../models/Enrollment"),Course=require("../models/Course");
+const enroll=async(req,res)=>{try{const c=await Course.findById(req.params.courseId);if(!c)return res.status(404).json({success:false,message:"Course not found."});const exists=await Enrollment.findOne({student:req.user._id,course:c._id});if(exists)return res.status(409).json({success:false,message:"Already enrolled."});res.status(201).json({success:true,enrollment:await Enrollment.create({student:req.user._id,course:c._id})})}catch(e){res.status(500).json({success:false,message:"Enrollment failed."})}};
+const mine=async(req,res)=>res.json({success:true,enrollments:await Enrollment.find({student:req.user._id}).populate({path:"course",populate:{path:"instructor",select:"name"}}).sort({createdAt:-1})});
+const check=async(req,res)=>{const e=await Enrollment.findOne({student:req.user._id,course:req.params.courseId});res.json({success:true,enrolled:!!e,enrollment:e})};
+const progress=async(req,res)=>{const e=await Enrollment.findOne({student:req.user._id,course:req.params.courseId});if(!e)return res.status(404).json({success:false,message:"Enrollment not found."});e.progress=Math.max(0,Math.min(100,Number(req.body.progress)));e.completed=e.progress>=100;await e.save();res.json({success:true,enrollment:e})};
+module.exports={enroll,mine,check,progress};

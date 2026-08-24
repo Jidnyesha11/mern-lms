@@ -1,0 +1,1 @@
+const r=require("express").Router(),c=require("../controllers/lessonController"),{protect,authorize}=require("../middleware/auth");r.post("/course/:courseId",protect,authorize("instructor","admin"),c.create);r.put("/:id",protect,authorize("instructor","admin"),c.update);r.delete("/:id",protect,authorize("instructor","admin"),c.remove);module.exports=r;
